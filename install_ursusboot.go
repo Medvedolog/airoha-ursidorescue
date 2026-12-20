@@ -371,7 +371,7 @@ func (a *App) installStockBootArea(s Serial, p Profile, payload []byte) error {
 // the typed confirmation, and how the candidate is built from the volume's
 // current content.
 type fipImage struct {
-	name   string // "UrsusBoot 0.1.0-alpha5-t67", "vanilla U-Boot …"
+	name   string // "UrsusBoot 0.1.0-alpha5-t80", "vanilla U-Boot …"
 	phrase string
 	build  func(cur []byte) ([]byte, installReport, error)
 }

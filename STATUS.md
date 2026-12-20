@@ -1,3 +1,10 @@
+# UrsidoRescue 0.2.1-test.27-t80
+
+T80 rebuild 50664062407. RECOVERY_SAFE and persistent payloads from e27da4f7. Local test build, hardware verification pending for MD and MF.
+The second receiver must show a DRAM completion or BL31 marker followed by fresh CRC requests.
+If UART noise obscures the marker this build stops before sending the FIP. Capture the full log.
+The following sections describe previous builds.
+
 # UrsidoRescue 0.2.1-test.25-md-mf-total-rescue
 
 Status: **RELEASE / CI PASS / HW PARTIAL; MD/MF TOTAL HW PENDING.** Test25 is the current regular GitHub Release. Existing hardware evidence from test18 remains valid; hardware acceptance for both TOTAL profiles is still pending.
@@ -52,9 +59,9 @@ install, the UART console frame and the file/folder dialogs are not hardware-tes
   overall progress, result banners, F-keys, hideable log, risk shown under every item.
 - UART consoles keep an UrsidoRescue frame (header and key bar over an ANSI scroll region) around
   the raw stream; it steps aside for alternate-screen programs and bootmenus.
-- Expert → Install UrsusBoot (UART): persistent UrsusBoot 0.1.0-alpha5-t67 on MD and MF, stock or
+- Expert → Install UrsusBoot (UART): persistent UrsusBoot 0.1.0-alpha5-t80 on MD and MF, stock or
   UBI layout, built from the device's own boot area read over the UART; pinned payloads.
-- Expert → Return/update vanilla U-Boot (UART): the pinned vanilla OpenWrt U-Boot t67 from the
+- Expert → Return/update vanilla U-Boot (UART): the pinned vanilla OpenWrt U-Boot t80 from the
   UrsusFlasher kit into the UBI volume fip, the same UART path as the UrsusBoot install on UBI.
 - Recent paths per operation and Browse (Windows file/folder dialogs, zenity/kdialog on Linux).
 - Fixed a false "readback CRC mismatch": the U-Boot prompt detector took the "=>" of crc32's
@@ -362,5 +369,5 @@ Read-only Porting Collector (menu item 8, `probe` / `export`), ursus-profile-v1 
 
 ## Recovery
 
-Unchanged from 0.1.1-test2: RAM FIPs for both boards are the UrsusBoot 0.1.0-alpha5-t66
+Unchanged from 0.1.1-test2: RAM FIPs for both boards are the UrsusBoot 0.1.0-alpha5-t80
 RECOVERY_SAFE U-Boots (Fudan FM25S01A + FM25G02B). Hardware status: PENDING.

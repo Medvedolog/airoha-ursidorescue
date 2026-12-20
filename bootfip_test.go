@@ -145,8 +145,8 @@ func TestPinnedUrsusBootPayloads(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if nt := l.find(uuidNTFW)[0]; shaHex(md[nt.Off:nt.end()]) != "d6b7a64f470bf0d732bbe3c1df9ee6c539facc1a15edef874eb3afdf48e52e65" {
-		t.Fatal("MD NT_FW is not the t67 u-boot.lzma")
+	if nt := l.find(uuidNTFW)[0]; shaHex(md[nt.Off:nt.end()]) != "0dcf50c89e52ecaf8e0285cc7ad4615c474610b100a25f183c7f96bde200a3ab" {
+		t.Fatal("MD NT_FW is not the t80 u-boot.lzma")
 	}
 	stock := makeArea(makeFIP(t, mfEntries, 0xE00, 0))
 	out, _, err := mdPlaceFIP(stock, md)

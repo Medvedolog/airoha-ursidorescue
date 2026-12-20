@@ -148,21 +148,24 @@ func (a *App) rescueCRCAt(s Serial, addr, size uint64, want uint32, label string
 }
 
 func (a *App) rescueProfileBL2(p Profile) ([]byte, string, uint32, error) {
-	prePath := filepath.Join(a.root, filepath.FromSlash(p.PreloaderRel))
+	prePath := filepath.Join(a.root, filepath.FromSlash(p.UBIRel))
 	pre, e := os.ReadFile(prePath)
 	if e != nil {
 		return nil, "", 0, e
 	}
-	if int64(len(pre)) != p.PreloaderSize {
-		return nil, "", 0, fmt.Errorf("%s preloader size %d != pinned %d", p.ID, len(pre), p.PreloaderSize)
+	if int64(len(pre)) != p.UBISize {
+		return nil, "", 0, fmt.Errorf("%s preloader size %d != pinned %d", p.ID, len(pre), p.UBISize)
 	}
 	preSHA := shaHex(pre)
-	if !strings.EqualFold(preSHA, p.PreloaderSHA) {
+	if !strings.EqualFold(preSHA, p.UBISHA) {
 		return nil, "", 0, fmt.Errorf("%s preloader SHA256 mismatch: %s", p.ID, preSHA)
 	}
 	img, e := buildRescueBL2Image(pre)
 	if e != nil {
 		return nil, "", 0, e
+	}
+	if shaHex(img) != p.BL2SHA {
+		return nil, "", 0, errors.New("T80 UBI BL2 digest mismatch")
 	}
 	return img, preSHA, crc32.ChecksumIEEE(img), nil
 }
@@ -188,26 +191,27 @@ func (a *App) rescueProfileFIP(p Profile) ([]byte, installReport, error) {
 	if p.ID != "mf" {
 		return nil, rep, fmt.Errorf("unsupported profile %q", p.ID)
 	}
-	van, e := os.ReadFile(filepath.Join(a.root, filepath.FromSlash(p.VanillaRel)))
+	// A fresh UBI has no live FIP to preserve. Use the release repair image.
+	fip, e := os.ReadFile(filepath.Join(a.root, filepath.FromSlash(p.RepairRel)))
 	if e != nil {
 		return nil, rep, e
 	}
-	bl33, e := os.ReadFile(filepath.Join(a.root, filepath.FromSlash(p.BootRel)))
+	if int64(len(fip)) != p.RepairSize || shaHex(fip) != p.RepairSHA {
+		return nil, rep, errors.New("MF repair FIP size/SHA mismatch")
+	}
+	l, e := parseFIP(fip, uint64(len(fip)))
 	if e != nil {
 		return nil, rep, e
 	}
-	if int64(len(van)) != p.VanillaSize || !strings.EqualFold(shaHex(van), p.VanillaSHA) {
-		return nil, rep, errors.New("MF pinned vanilla FIP size/SHA mismatch")
+	nts := l.find(uuidNTFW)
+	if len(nts) != 1 || len(l.find(uuidBL31)) != 1 || len(l.Entries) != 2 || l.End != uint64(len(fip)) {
+		return nil, rep, errors.New("MF repair FIP layout mismatch")
 	}
-	if int64(len(bl33)) != p.BootSize || !strings.EqualFold(shaHex(bl33), p.BootSHA) {
-		return nil, rep, errors.New("MF pinned UrsusBoot BL33 size/SHA mismatch")
+	nt := nts[0]
+	if shaHex(fip[nt.Off:nt.end()]) != p.BootSHA {
+		return nil, rep, errors.New("MF repair BL33 mismatch")
 	}
-	fip, rep, e := mfDerivePinnedFIP(van, bl33)
-	if e != nil {
-		return nil, rep, fmt.Errorf("MF rescue FIP build: %w", e)
-	}
-	rep.Method = "mf-pinned-vanilla-plus-ursusboot-bl33"
-	return fip, rep, nil
+	return fip, installReport{Method: "mf-pinned-t80-repair-fip", TargetSHA: shaHex(fip), Entries: len(l.Entries), NTOff: nt.Off, TargetNTSize: nt.Size, TargetEnd: l.End}, nil
 }
 
 func (a *App) bl2RescueWizard() error {
@@ -237,7 +241,7 @@ func (a *App) bl2RescueWizard() error {
 	a.event(fmt.Sprintf(L(
 		"%s BL2 candidate PASS: 0x%x байт; FF prefix=0x800; preloader=%d байт; CRC32=%08x; SHA256=%s",
 		"%s BL2 candidate PASS: 0x%x bytes; FF prefix=0x800; preloader=%d bytes; CRC32=%08x; SHA256=%s"),
-		strings.ToUpper(p.ID), len(img), p.PreloaderSize, imgCRC, imgSHA))
+		strings.ToUpper(p.ID), len(img), p.UBISize, imgCRC, imgSHA))
 	if _, e = a.tftpLoad(s, target, "ursido-bl2.bin", loadAddr); e != nil {
 		return e
 	}

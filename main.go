@@ -29,7 +29,7 @@ import (
 
 const (
 	appName               = "UrsidoRescue"
-	appVersion            = "0.2.1-test.25-md-mf-total-rescue"
+	appVersion            = "0.2.1-test.27-t80"
 	defaultRouterIP       = "192.168.1.1"
 	defaultLocalIP        = "192.168.1.254"
 	defaultTFTPPort       = 1069
@@ -56,6 +56,13 @@ type Profile struct {
 	ID            string
 	Model         string
 	SoC           string
+	UBIRel        string
+	UBISize       int64
+	UBISHA        string
+	BL2SHA        string
+	RepairRel     string
+	RepairSHA     string
+	RepairSize    int64
 	PreloaderRel  string
 	PreloaderSize int64
 	PreloaderSHA  string
@@ -80,31 +87,37 @@ type Profile struct {
 var profiles = map[string]Profile{
 	"md": {
 		ID: "md", Model: "Nokia XG-040G-MD", SoC: "AN7581",
+		UBIRel: "payloads/md/ursusboot-md-0.1.0-alpha5-t80-ubi-preloader.fip", UBISize: 112380,
+		UBISHA: "4c8021d433aaf05374f918451ff9d6b140f26b6ec991f5f5ef1d38bcd7e67aa6", BL2SHA: "cf7bc26f43ba08f9b8ffcbbb1201c4dc1259c8523d7694e30f3a3c1b2a42861f",
+		RepairRel: "payloads/md/ursusboot-md-0.1.0-alpha5-t80-update.fip", RepairSize: 503808, RepairSHA: "e030315bcdce44c6614e9561a1bafd34a878337526040b71d2da30375e58f8c3",
 		PreloaderRel: "payloads/md/an7581-preloader.bin", PreloaderSize: 113447,
 		PreloaderSHA: "6c3b2339d036340396730a13adfe35c0d2a4dddedeffb6f9965a24e0c7908808",
-		RAMFIPRel:    "payloads/md/an7581-fudan-capable-ram.fip", RAMFIPSize: 314064,
-		RAMFIPSHA: "f0323b30b7eaaa142fabc31769ce0be7f5f0d4306b40635ef3a4e3c0356dac14",
-		BootRel:   "payloads/md/ursusboot-md-0.1.0-alpha5-t67-update.fip", BootSize: 503808,
-		BootSHA:     "9e9de3fb015088dcfa0ea41cc88f2deec42db5b3603b7ba714781813dc52ecc0",
-		BootVersion: "0.1.0-alpha5-t67",
-		VanillaRel:  "payloads/md/vanilla-u-boot-md-0.1.0-alpha5-t67.fip", VanillaSize: 503808,
+		RAMFIPRel:    "payloads/md/recovery-safe-u-boot-md-0.1.0-alpha5-t80.fip", RAMFIPSize: 314613,
+		RAMFIPSHA: "298e8b42a4f218d1cd494de40dc9950b5efcc1f4abfbf8513dcb13ca1ddd6ff5",
+		BootRel:   "payloads/md/ursusboot-md-0.1.0-alpha5-t80-update.fip", BootSize: 503808,
+		BootSHA:     "e030315bcdce44c6614e9561a1bafd34a878337526040b71d2da30375e58f8c3",
+		BootVersion: "0.1.0-alpha5-t80",
+		VanillaRel:  "payloads/md/vanilla-u-boot-md-0.1.0-alpha5-t80.fip", VanillaSize: 503808,
 		VanillaSHA: "0aac2e6bc3781f8a27a7d86b88700b46e929e70a56703f938cc09f1346fd170a",
-		Status:     "MD RAM FIP: UrsusBoot 0.1.0-alpha5-t66 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), RC18 contract; HW PENDING. UrsidoRescue implementation itself is LAB until first hardware cycle.",
-		StatusRU:   "MD RAM FIP: UrsusBoot 0.1.0-alpha5-t66 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), контракт RC18; на железе не проверен. Сама реализация UrsidoRescue — LAB до первого цикла на железе.",
+		Status:     "MD RAM FIP: UrsusBoot 0.1.0-alpha5-t80 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), RC18 contract; HW PENDING. UrsidoRescue implementation itself is LAB until first hardware cycle.",
+		StatusRU:   "MD RAM FIP: UrsusBoot 0.1.0-alpha5-t80 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), контракт RC18; на железе не проверен. Сама реализация UrsidoRescue — LAB до первого цикла на железе.",
 	},
 	"mf": {
 		ID: "mf", Model: "Nokia XG-040G-MF", SoC: "AN7583",
+		UBIRel: "payloads/mf/ursusboot-mf-0.1.0-alpha5-t80-ubi-preloader.fip", UBISize: 118603,
+		UBISHA: "3ba3ad2377264c91ff54f07a66f42b6ae72ee04d9ac37e23a36ad2ce8e999606", BL2SHA: "53c12cf4f9491b08a55f1ce225c9c53100fc21623b10c4321d8d87c834e0bde9",
+		RepairRel: "payloads/mf/ursusboot-mf-0.1.0-alpha5-t80-update.fip", RepairSize: 327318, RepairSHA: "7ea0707da35e5e1ebdde4cb2d265c4192fe1f4d2947da1d4dd343f2680e1f1f6",
 		PreloaderRel: "payloads/mf/an7583-preloader.bin", PreloaderSize: 118322,
 		PreloaderSHA: "c2ac1c183b18bc34632c958dfe0bd1dfdfb607f090e39c41126956641893362f",
-		RAMFIPRel:    "payloads/mf/an7583-recovery-ram.fip", RAMFIPSize: 324908,
-		RAMFIPSHA: "7b564e83ac3b7f8d15dc42b3980197f2176ca2dfd5bc1703eff2b66938a1d782",
-		BootRel:   "payloads/mf/ursusboot-mf-0.1.0-alpha5-t67-u-boot.runtime.lzma", BootSize: 319614,
-		BootSHA:     "105bfe1bab6638da89b37e8fc173481d51bdbc8012e86d1c2f8f1f579b6dce51",
-		BootVersion: "0.1.0-alpha5-t67",
-		VanillaRel:  "payloads/mf/vanilla-u-boot-mf-0.1.0-alpha5-t67.fip", VanillaSize: 326231,
+		RAMFIPRel:    "payloads/mf/recovery-safe-u-boot-mf-0.1.0-alpha5-t80.fip", RAMFIPSize: 325111,
+		RAMFIPSHA: "edc714e684f5d9baba6b6a4519977d20a071ddb33ed3afaacb2f11cca04fba96",
+		BootRel:   "payloads/mf/ursusboot-mf-0.1.0-alpha5-t80-u-boot.runtime.lzma", BootSize: 272184,
+		BootSHA:     "c23fe1c7ac6621dfd7f470d85ff1cab40a73f62f7a60751c667bb85f44c6ad05",
+		BootVersion: "0.1.0-alpha5-t80",
+		VanillaRel:  "payloads/mf/vanilla-u-boot-mf-0.1.0-alpha5-t80.fip", VanillaSize: 326231,
 		VanillaSHA: "18b1650e44f00312d13fa8aed184893021c80220b22b3b84166df9db0f22b4cb",
-		Status:     "MF RAM FIP: UrsusBoot 0.1.0-alpha5-t66 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), RC18 contract; HW PENDING. UrsidoRescue integration is LAB until hardware validation.",
-		StatusRU:   "MF RAM FIP: UrsusBoot 0.1.0-alpha5-t66 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), контракт RC18; на железе не проверен. Интеграция в UrsidoRescue — LAB до проверки на железе.",
+		Status:     "MF RAM FIP: UrsusBoot 0.1.0-alpha5-t80 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), RC18 contract; HW PENDING. UrsidoRescue integration is LAB until hardware validation.",
+		StatusRU:   "MF RAM FIP: UrsusBoot 0.1.0-alpha5-t80 RECOVERY_SAFE (Fudan FM25S01A + FM25G02B), контракт RC18; на железе не проверен. Интеграция в UrsidoRescue — LAB до проверки на железе.",
 	},
 }
 
@@ -397,7 +410,7 @@ func validatePinned(root string, p Profile) error {
 		size  int64
 		sha   string
 		label string
-	}{{p.PreloaderRel, p.PreloaderSize, p.PreloaderSHA, "preloader"}, {p.RAMFIPRel, p.RAMFIPSize, p.RAMFIPSHA, "RAM FIP"}, {p.BootRel, p.BootSize, p.BootSHA, "UrsusBoot"}, {p.VanillaRel, p.VanillaSize, p.VanillaSHA, "vanilla U-Boot"}} {
+	}{{p.UBIRel, p.UBISize, p.UBISHA, "UBI preloader"}, {p.RepairRel, p.RepairSize, p.RepairSHA, "UBI repair FIP"}, {p.PreloaderRel, p.PreloaderSize, p.PreloaderSHA, "preloader"}, {p.RAMFIPRel, p.RAMFIPSize, p.RAMFIPSHA, "RAM FIP"}, {p.BootRel, p.BootSize, p.BootSHA, "UrsusBoot"}, {p.VanillaRel, p.VanillaSize, p.VanillaSHA, "vanilla U-Boot"}} {
 		path := filepath.Join(root, filepath.FromSlash(x.rel))
 		st, e := os.Stat(path)
 		if e != nil {
@@ -583,14 +596,16 @@ const (
 	phaseFIP
 )
 
-func (a *App) waitReceiver(s Serial, timeout time.Duration, keepExisting bool, initial []byte) (ReceiverPhase, Profile, []byte, error) {
-	if !keepExisting && len(initial) == 0 {
-		_ = s.ResetInput()
+func (a *App) waitReceiver(s Serial, timeout time.Duration, afterPreloader bool, initial []byte) (ReceiverPhase, Profile, []byte, error) {
+	var ready receiverGate
+	if afterPreloader {
+		a.event(L("Жду маркер DRAM flow done / BL31 и новый запрос CRC (CCC)", "Waiting for DRAM flow done / BL31 and fresh CRC requests (CCC)"))
+	} else {
+		a.event(L("Ожидание BootROM Press x / CCC. Если устройство уже печатает C, НЕ перезагружайте его.", "Waiting for BootROM Press x / CCC. If the device already prints C, do NOT reboot it."))
 	}
-	a.event(L("Ожидание BootROM Press x / CCC. Если устройство уже печатает C, НЕ перезагружайте его.", "Waiting for BootROM Press x / CCC. If the device already prints C, do NOT reboot it."))
 	deadline := time.Now().Add(timeout)
 	tail := make([]byte, 0, 65536)
-	var cHits []time.Time
+
 	firstRx := time.Time{}
 	lastX := time.Time{}
 	press := false
@@ -610,46 +625,26 @@ func (a *App) waitReceiver(s Serial, timeout time.Duration, keepExisting bool, i
 			tail = tail[len(tail)-65536:]
 		}
 		low := strings.ToLower(string(tail))
-		if strings.Contains(low, "press x") {
-			press = true
-		}
-		if firstRx.IsZero() {
-			firstRx = time.Now()
-		}
-		// The literal "Press x" line is often the first thing damaged by a
-		// marginal TX path. Once recovery UART traffic is clearly alive, an
-		// occasional x is harmless here and lets BootROM enter XMODEM even
-		// when that human-readable line was unreadable.
-		if (press || (!firstRx.IsZero() && time.Since(firstRx) > 1200*time.Millisecond)) &&
-			time.Since(lastX) > 2*time.Second && len(cHits) < 3 {
-			a.event(L("BootROM recovery: отправляю x (помехоустойчивый вход)", "BootROM recovery: sending x (noise-tolerant entry)"))
-			_ = s.Write([]byte("x"))
-			lastX = time.Now()
-		}
 		now := time.Now()
-		for _, b := range d {
-			if b == 'C' {
-				cHits = append(cHits, now)
-			}
+		if firstRx.IsZero() {
+			firstRx = now
 		}
-		cut := now.Add(-3500 * time.Millisecond)
-		keep := cHits[:0]
-		for _, t := range cHits {
-			if t.After(cut) {
-				keep = append(keep, t)
-			}
-		}
-		cHits = keep
-		if len(cHits) >= 3 {
-			ph := phasePreloader
-			if strings.Contains(low, "press x to load bl31") || strings.Contains(low, "dram flow done") || strings.Contains(low, "load bl31 + u-boot fip") {
-				ph = phaseFIP
-			}
+		ph, ok := ready.feed(low, d, now, afterPreloader)
+		if ok {
 			p, ok := inferProfile(tail)
 			if !ok {
 				p = Profile{ID: "auto"}
 			}
 			return ph, p, true
+		}
+		press = strings.Contains(low, "press x")
+		if afterPreloader {
+			press = strings.Contains(low, "press x to load bl31")
+		}
+		if (press || (!afterPreloader && now.Sub(firstRx) > 1200*time.Millisecond)) && now.Sub(lastX) > 2*time.Second && ready.count == 0 {
+			a.event(L("BootROM recovery: отправляю x", "BootROM recovery: sending x"))
+			_ = s.Write([]byte("x"))
+			lastX = now
 		}
 		return phaseUnknown, Profile{}, false
 	}
@@ -672,6 +667,9 @@ func (a *App) waitReceiver(s Serial, timeout time.Duration, keepExisting bool, i
 		if ph, p, ok := consume(d, false); ok {
 			return ph, p, tail, nil
 		}
+	}
+	if afterPreloader {
+		return phaseUnknown, Profile{}, tail, errors.New(L("Нет подтверждения второго приёмника XMODEM. FIP не отправлен", "Second XMODEM receiver not confirmed. FIP not sent"))
 	}
 	return phaseUnknown, Profile{}, tail, errors.New(L("тайм-аут ожидания BootROM XMODEM", "timeout waiting for BootROM XMODEM"))
 }
@@ -1380,7 +1378,7 @@ func (a *App) acquireRAMUBoot(preferred Profile) (Serial, Profile, []byte, error
 	_ = log
 	a.noteln(L("\nЕсли сейчас уже видите 'Press x to load BL31 + U-Boot FIP' и CCC — ничего не перезагружайте.", "\nIf you already see 'Press x to load BL31 + U-Boot FIP' and CCC, do not reboot anything."))
 	a.noteln(L("Иначе выключите Nokia, подключите UART, удерживайте Reset и подайте питание для BootROM recovery.", "Otherwise power the Nokia off, connect the UART, hold Reset and power it on for BootROM recovery."))
-	phase, det, trans, e := a.waitReceiver(s, 180*time.Second, true, nil)
+	phase, det, trans, e := a.waitReceiver(s, 180*time.Second, false, nil)
 	if e != nil {
 		s.Close()
 		a.closeLog()
@@ -1436,7 +1434,9 @@ func (a *App) acquireRAMUBoot(preferred Profile) (Serial, Profile, []byte, error
 		}
 		a.cancelNow() // the second receiver proved the preloader handoff
 		if ph2 != phaseFIP {
-			a.event(L("Второй receiver не дал явного FIP marker; продолжаю только потому, что preloader stage только что завершён", "The second receiver gave no explicit FIP marker; continuing only because the preloader stage just completed"))
+			s.Close()
+			a.closeLog()
+			return nil, Profile{}, trans, errors.New(L("FIP receiver не подтверждён", "FIP receiver not confirmed"))
 		}
 		if det2.ID != "auto" && det2.ID != "" && det2.ID != p.ID {
 			s.Close()
@@ -3018,7 +3018,7 @@ func (a *App) makeSupportBundle() (string, error) {
 }
 
 func (a *App) selftest() error {
-	if appVersion != "0.2.1-test.25-md-mf-total-rescue" {
+	if appVersion != "0.2.1-test.27-t80" {
 		return errors.New("version")
 	}
 	if _, e := probe.CheckUBoot("saveenv"); e == nil {
