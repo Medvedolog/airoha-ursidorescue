@@ -1,0 +1,50 @@
+name: Standalone v0.2.1-test.27-t80 prerelease
+on:
+  push:
+    branches: [prerelease/v0.2.1-test.27-t80-standalone]
+    paths: ['.github/workflows/standalone-1.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 147f8cdbfa4776a54172cb16df0ebadab4ba5082
+          persist-credentials: false
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.7'
+      - run: sh build.sh
+      - name: Verify and publish v0.2.1-test.27-t80
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          export GH_REPO="$GITHUB_REPOSITORY"
+          tag='v0.2.1-test.27-t80'
+          target='147f8cdbfa4776a54172cb16df0ebadab4ba5082'
+          title='UrsidoRescue 0.2.1 test.27 · T80 · Нужны тесты UART на MD и MF'
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Самостоятельная сборка для Windows x64 и Linux amd64 / arm64. Распакуйте весь ZIP в новую папку. Все необходимые файлы для диагностики уже включены.
+          
+          - Исправлен преждевременный старт второго этапа XMODEM. После preloader программа ждёт маркер окончания DRAM или приглашение BL31, затем свежие запросы CRC. При потере маркера передача FIP не начнётся.
+          - RECOVERY_SAFE и UBI preloader согласованы с [UrsusBoot T80](https://github.com/Medvedolog/airoha-ursusboot/releases/tag/v0.1.0-alpha5-t80) и UrsusFlasher R2. Добавлена проверка собранного BL2 по SHA-256.
+          
+          **Сначала только диагностика NAND / MTD / U-Boot.** UART 3,3 В, GND, TX и RX, без VCC. Нужен лог от включения до консоли U-Boot. Отметьте повторы блока 1, тайм-ауты и результат определения NAND. **TOTAL стирает UBI.** Для проверки связи он не нужен.
+          
+          **Нужны тесты на реальных MD и MF.** Перед любой записью сохраните и проверьте резервную копию своего устройства. Не используйте чужой полный дамп. Ошибка при записи BL2 или FIP может привести к потере загрузки.
+          
+          Сообщите результат в Issues этого репозитория. Укажите модель, NAND, версию стока или разметку и последний успешный шаг. Удалите из логов пароли, токены, MAC, серийные номера и данные ONT. Дампы не публикуйте.
+          NOTES
+          test "$(cat VERSION)" = "0.2.1-test.27-t80"
+          cd dist
+          dir=UrsidoRescue-0.2.1-test.27-t80
+          (cd "$dir" && sha256sum -c SHA256SUMS)
+          zip -qr "$dir.zip" "$dir"
+          unzip -tq "$dir.zip"
+          sha256sum "$dir.zip" > "$dir.zip.sha256"
+          gh release create "$tag" "$dir.zip" "$dir.zip.sha256" --target "$target" --prerelease --latest=false --title "$title" --notes-file "$RUNNER_TEMP/notes.md"
+          gh api "repos/$GH_REPO/releases/tags/$tag" --jq '{prerelease:.prerelease,url:.html_url,title:.name,assets:[.assets[]|{name,size,digest}]}'
